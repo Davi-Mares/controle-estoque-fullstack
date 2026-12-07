@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import db from './db/mysql.js';
 
 const app = express();
 const PORTA = process.env.PORT ?? 3000;
@@ -24,6 +25,12 @@ app.use((req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada' });
 });
 
-app.listen(PORTA, () => {
+app.listen(PORTA, async () => {
   console.log(`API rodando em http://localhost:${PORTA}`);
+  try {
+    await db.query('SELECT 1');
+    console.log('Conectado ao MySQL');
+  } catch (erro) {
+    console.error('Erro ao conectar no MySQL — confira o .env:', erro.message);
+  }
 });

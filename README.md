@@ -31,7 +31,31 @@ controle-estoque-fullstack/
 
 ## Como criar o banco e executar
 
-_Em construção — será preenchido conforme o projeto avança._
+**Pré-requisitos:** Node.js 18 ou superior e MySQL 8.
+
+1. **Criar o banco** — execute o script `backend/banco.sql`:
+   ```bash
+   mysql -u root -p < backend/banco.sql
+   ```
+   (ou abra o arquivo no MySQL Workbench e execute o script inteiro)
+
+2. **Configurar o backend:**
+   ```bash
+   cd backend
+   npm install
+   cp .env.example .env     # no Windows: copy .env.example .env
+   ```
+   Abra o `.env` e preencha a senha do seu MySQL em `DB_PASSWORD`.
+
+3. **Rodar a API:**
+   ```bash
+   npm run dev
+   ```
+   O terminal deve mostrar `API rodando em http://localhost:3000` e `Conectado ao MySQL`.
+
+**Usuário de teste:** `admin@estoque.com` / senha `123456`
+
+_O passo do frontend será adicionado em breve._
 
 ## Endpoints da API
 
