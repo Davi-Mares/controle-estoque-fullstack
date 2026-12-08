@@ -38,3 +38,9 @@ export const login = async (req, res) => {
     return res.status(500).json({ erro: 'Erro interno ao fazer login' });
   }
 };
+
+// GET /auth/perfil  🔒  — devolve o usuário que está dentro do token
+export const perfil = (req, res) => {
+  const { id, nome, email } = req.usuario;
+  return res.status(200).json({ id, nome, email });
+};

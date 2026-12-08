@@ -66,8 +66,11 @@ Base: `http://localhost:3000`
 | Método | Rota | Função | Status |
 |---|---|---|---|
 | POST | `/auth/login` | Confere e-mail e senha e devolve `{ token, usuario }` | 200, 400, 401 |
+| GET | `/auth/perfil` 🔒 | Devolve os dados do usuário logado (do token) | 200, 401 |
 | GET | `/produtos` | Lista os produtos (com busca e ordenação) | 200 |
 | GET | `/produtos/:id` | Busca um produto pelo id | 200, 400, 404 |
+
+🔒 = exige o cabeçalho `Authorization: Bearer <token>` (sem token ou com token inválido → **401**).
 
 **Parâmetros de busca e ordenação** (query string, executados no SQL):
 
