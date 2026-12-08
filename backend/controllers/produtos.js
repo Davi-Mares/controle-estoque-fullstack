@@ -158,3 +158,54 @@ export const criar = async (req, res) => {
     return responderErroBanco(res, erro, produto, 'cadastrar');
   }
 };
+
+// PUT /produtos/:id  🔒
+export const atualizar = async (req, res) => {
+  const id = lerId(req);
+  if (!id) {
+    return res.status(400).json({ erro: 'id inválido' });
+  }
+
+  const { erros, produto } = validarProduto(req.body);
+  if (erros.length) {
+    return res.status(400).json({ erro: erros.join('; '), erros });
+  }
+
+  try {
+    const [resultado] = await db.query(
+      `UPDATE produtos
+          SET codigo = ?, nome = ?, categoria = ?, quantidade = ?,
+              estoque_minimo = ?, localizacao = ?, preco_unitario = ?
+        WHERE id = ?`,
+      [
+        produto.codigo, produto.nome, produto.categoria, produto.quantidade,
+        produto.estoque_minimo, produto.localizacao, produto.preco_unitario, id,
+      ],
+    );
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ erro: 'Produto não encontrado' });
+    }
+    return res.status(200).json(await buscarProduto(id));
+  } catch (erro) {
+    return responderErroBanco(res, erro, produto, 'atualizar');
+  }
+};
+
+// DELETE /produtos/:id  🔒
+export const excluir = async (req, res) => {
+  const id = lerId(req);
+  if (!id) {
+    return res.status(400).json({ erro: 'id inválido' });
+  }
+
+  try {
+    const [resultado] = await db.query('DELETE FROM produtos WHERE id = ?', [id]);
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({ erro: 'Produto não encontrado' });
+    }
+    return res.status(204).send(); // 204 = deu certo, sem conteúdo para devolver
+  } catch (erro) {
+    console.error('Erro ao excluir produto:', erro);
+    return res.status(500).json({ erro: 'Erro interno ao excluir produto' });
+  }
+};
