@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import db from './db/mysql.js';
+import produtosRoutes from './routes/produtos.js';
 
 const app = express();
 const PORTA = process.env.PORT ?? 3000;
@@ -19,6 +20,8 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.status(200).json({ mensagem: 'API do Controle de Estoque funcionando' });
 });
+
+app.use('/produtos', produtosRoutes);
 
 // Qualquer rota que não existir cai aqui
 app.use((req, res) => {

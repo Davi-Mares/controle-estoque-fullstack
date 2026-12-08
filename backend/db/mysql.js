@@ -16,6 +16,8 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   allowPublicKeyRetrieval: bancoLocal,
+  // Devolve DECIMAL (preco_unitario) como número, e não como texto "32.90"
+  decimalNumbers: true,
 });
 
 export default db;
