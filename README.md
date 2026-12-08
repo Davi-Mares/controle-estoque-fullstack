@@ -69,6 +69,9 @@ Base: `http://localhost:3000`
 | GET | `/auth/perfil` 🔒 | Devolve os dados do usuário logado (do token) | 200, 401 |
 | GET | `/produtos` | Lista os produtos (com busca e ordenação) | 200 |
 | GET | `/produtos/:id` | Busca um produto pelo id | 200, 400, 404 |
+| POST | `/produtos` 🔒 | Cadastra um produto — o dono vem do token | 201, 400, 401 |
+| PUT | `/produtos/:id` 🔒 | Atualiza um produto | 200, 400, 401, 404 |
+| DELETE | `/produtos/:id` 🔒 | Exclui um produto | 204, 400, 401, 404 |
 
 🔒 = exige o cabeçalho `Authorization: Bearer <token>` (sem token ou com token inválido → **401**).
 
@@ -80,7 +83,31 @@ Base: `http://localhost:3000`
 | `ordenar` | `nome` (padrão), `codigo`, `categoria`, `quantidade`, `preco` | `/produtos?ordenar=quantidade` |
 | `ordem` | `asc` (padrão) ou `desc` | `/produtos?ordenar=preco&ordem=desc` |
 
-_Rotas de cadastro, edição e exclusão em construção._
+**Corpo (JSON) do POST e do PUT:**
+
+```json
+{
+  "codigo": "FIL-HF35",
+  "nome": "Filtro hidráulico HF-35",
+  "categoria": "Filtros",
+  "quantidade": 25,
+  "estoque_minimo": 10,
+  "localizacao": "F1-P2",
+  "preco_unitario": 48.90
+}
+```
+
+| Campo | Regra |
+|---|---|
+| `codigo` | obrigatório, até 30 caracteres, único (salvo em maiúsculas) |
+| `nome` | obrigatório, até 120 caracteres |
+| `categoria` | obrigatório, até 60 caracteres |
+| `quantidade` | obrigatório, inteiro de 0 a 1.000.000 |
+| `estoque_minimo` | opcional (padrão 0), inteiro de 0 a 1.000.000 |
+| `localizacao` | opcional, até 30 caracteres |
+| `preco_unitario` | obrigatório, número de 0 a 1.000.000 |
+
+Erros de validação respondem **400** no formato `{ "erro": "mensagem", "erros": ["...", "..."] }`.
 
 ## Autenticação
 
