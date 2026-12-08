@@ -47,6 +47,7 @@ controle-estoque-fullstack/
    cp .env.example .env     # no Windows: copy .env.example .env
    ```
    Abra o `.env` e preencha a senha do seu MySQL em `DB_PASSWORD`.
+   Em `JWT_SECRET`, coloque uma frase longa e aleatória (é o segredo que assina os tokens de login).
 
 3. **Rodar a API:**
    ```bash
@@ -64,6 +65,7 @@ Base: `http://localhost:3000`
 
 | Método | Rota | Função | Status |
 |---|---|---|---|
+| POST | `/auth/login` | Confere e-mail e senha e devolve `{ token, usuario }` | 200, 400, 401 |
 | GET | `/produtos` | Lista os produtos (com busca e ordenação) | 200 |
 | GET | `/produtos/:id` | Busca um produto pelo id | 200, 400, 404 |
 
@@ -75,8 +77,14 @@ Base: `http://localhost:3000`
 | `ordenar` | `nome` (padrão), `codigo`, `categoria`, `quantidade`, `preco` | `/produtos?ordenar=quantidade` |
 | `ordem` | `asc` (padrão) ou `desc` | `/produtos?ordenar=preco&ordem=desc` |
 
-_Rotas de login, cadastro, edição e exclusão em construção._
+_Rotas de cadastro, edição e exclusão em construção._
 
 ## Autenticação
 
-Foi escolhida a **Opção A — JWT**: login com e-mail e senha consultados no banco (senha guardada com hash).
+Foi escolhida a **Opção A — JWT**:
+
+- O login (`POST /auth/login`) consulta o usuário no banco e compara a senha com o hash salvo,
+  usando o pacote **bcryptjs** (a senha nunca é guardada em texto puro).
+- Se estiver certo, a API devolve um token assinado com `jwt.sign` usando o segredo `JWT_SECRET` do `.env`,
+  com validade definida em `JWT_EXPIRES_IN`.
+- Nas rotas protegidas, o frontend envia o token no cabeçalho `Authorization: Bearer <token>`.
