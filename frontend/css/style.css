@@ -435,6 +435,10 @@ h1, h2, h3, .marca {
   color: var(--fumaca);
 }
 
+.estado code {
+  color: var(--ouro);
+}
+
 /* ---------- Rodapé ---------- */
 
 .rodape {

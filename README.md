@@ -55,9 +55,13 @@ controle-estoque-fullstack/
    ```
    O terminal deve mostrar `API rodando em http://localhost:3000` e `Conectado ao MySQL`.
 
-**Usuário de teste:** `admin@estoque.com` / senha `123456`
+4. **Abrir o frontend** (com a API ligada):
+   - abra o arquivo `frontend/index.html` direto no navegador (duplo clique), **ou**
+   - no VS Code, clique com o botão direito em `frontend/index.html` → **Open with Live Server**.
 
-_O passo do frontend será adicionado em breve._
+   O frontend acessa a API em `http://localhost:3000` (configurado no início de `frontend/js/main.js`).
+
+**Usuário de teste:** `admin@estoque.com` / senha `123456`
 
 ## Endpoints da API
 
