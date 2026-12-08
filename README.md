@@ -34,10 +34,11 @@ controle-estoque-fullstack/
 **Pré-requisitos:** Node.js 18 ou superior e MySQL 8.
 
 1. **Criar o banco** — execute o script `backend/banco.sql`:
-   ```bash
-   mysql -u root -p < backend/banco.sql
-   ```
-   (ou abra o arquivo no MySQL Workbench e execute o script inteiro)
+   - **MySQL Workbench:** *File → Open SQL Script…* → escolha `backend/banco.sql` → clique no raio ⚡ (executar tudo).
+   - **ou pelo terminal** (Prompt de Comando/cmd ou Linux — no PowerShell o `<` não funciona):
+     ```bash
+     mysql -u root -p < backend/banco.sql
+     ```
 
 2. **Configurar o backend:**
    ```bash
