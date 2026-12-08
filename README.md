@@ -60,7 +60,22 @@ _O passo do frontend será adicionado em breve._
 
 ## Endpoints da API
 
-_Em construção._
+Base: `http://localhost:3000`
+
+| Método | Rota | Função | Status |
+|---|---|---|---|
+| GET | `/produtos` | Lista os produtos (com busca e ordenação) | 200 |
+| GET | `/produtos/:id` | Busca um produto pelo id | 200, 400, 404 |
+
+**Parâmetros de busca e ordenação** (query string, executados no SQL):
+
+| Parâmetro | Valores | Exemplo |
+|---|---|---|
+| `busca` | texto procurado no nome, código ou categoria | `/produtos?busca=correia` |
+| `ordenar` | `nome` (padrão), `codigo`, `categoria`, `quantidade`, `preco` | `/produtos?ordenar=quantidade` |
+| `ordem` | `asc` (padrão) ou `desc` | `/produtos?ordenar=preco&ordem=desc` |
+
+_Rotas de login, cadastro, edição e exclusão em construção._
 
 ## Autenticação
 

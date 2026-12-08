@@ -8,10 +8,32 @@ const SELECT_PRODUTOS = `
     FROM produtos p
     JOIN usuarios u ON u.id = p.usuario_id`;
 
-// GET /produtos
+// Lista fechada de colunas aceitas na ordenação.
+// O ORDER BY não aceita o marcador "?", então o texto do usuário NUNCA entra direto no SQL:
+// ele só escolhe uma das opções abaixo.
+const COLUNAS_ORDENACAO = {
+  nome: 'p.nome',
+  codigo: 'p.codigo',
+  categoria: 'p.categoria',
+  quantidade: 'p.quantidade',
+  preco: 'p.preco_unitario',
+};
+
+// GET /produtos?busca=rolamento&ordenar=quantidade&ordem=desc
 export const listar = async (req, res) => {
   try {
-    const [produtos] = await db.query(`${SELECT_PRODUTOS} ORDER BY p.nome`);
+    const busca = `%${req.query.busca ?? ''}%`;
+    const coluna = Object.hasOwn(COLUNAS_ORDENACAO, req.query.ordenar)
+      ? COLUNAS_ORDENACAO[req.query.ordenar]
+      : COLUNAS_ORDENACAO.nome;
+    const ordem = req.query.ordem === 'desc' ? 'DESC' : 'ASC';
+
+    const [produtos] = await db.query(
+      `${SELECT_PRODUTOS}
+        WHERE p.nome LIKE ? OR p.codigo LIKE ? OR p.categoria LIKE ?
+        ORDER BY ${coluna} ${ordem}`,
+      [busca, busca, busca],
+    );
     return res.status(200).json(produtos);
   } catch (erro) {
     console.error('Erro ao listar produtos:', erro);
