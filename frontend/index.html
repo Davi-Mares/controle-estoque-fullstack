@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horizonte — Controle de Estoque</title>
+  <meta name="description" content="Controle de estoque de peças: cadastro, busca e alerta de reposição.">
+
+  <!-- Fontes: Unbounded (títulos) e IBM Plex Sans (textos e tabela) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 e ícones -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <nav class="navbar navbar-expand-md" aria-label="Navegação principal">
+      <div class="container">
+        <a class="navbar-brand marca" href="#inicio">
+          <span class="marca-icone" aria-hidden="true"></span>
+          Horizonte
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="#inicio">Início</a></li>
+            <li class="nav-item"><a class="nav-link" href="#estoque">Estoque</a></li>
+          </ul>
+
+          <!-- Área da sessão: botão Entrar (deslogado) ou usuário + Sair (logado) -->
+          <div class="sessao" id="area-sessao">
+            <button type="button" class="btn btn-laranja" id="btn-entrar">
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Entrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="inicio" aria-labelledby="titulo-hero">
+      <div class="container">
+        <div class="row align-items-center gx-4 gy-5">
+          <div class="col-lg-6">
+            <h1 id="titulo-hero" class="hero-titulo">Saiba o que tem, onde está e o que precisa repor.</h1>
+            <p class="hero-texto">
+              Cadastre e encontre cada peça do estoque. Quando a quantidade cai abaixo do mínimo,
+              ela aparece marcada para reposição antes de faltar.
+            </p>
+
+            <dl class="resumo">
+              <div class="resumo-item">
+                <dt>Produtos na lista</dt>
+                <dd id="resumo-produtos">—</dd>
+              </div>
+              <div class="resumo-item">
+                <dt>Abaixo do mínimo</dt>
+                <dd id="resumo-alerta">—</dd>
+              </div>
+              <div class="resumo-item">
+                <dt>Valor em estoque</dt>
+                <dd id="resumo-valor">—</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="col-lg-6 d-flex justify-content-center">
+            <!-- Buraco negro desenhado só com CSS (decorativo) -->
+            <div class="buraco-negro" aria-hidden="true">
+              <div class="bn-halo"></div>
+              <div class="bn-lente"></div>
+              <div class="bn-arco"></div>
+              <div class="bn-horizonte"></div>
+              <div class="bn-disco"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="estoque" id="estoque" aria-labelledby="titulo-estoque">
+      <div class="container">
+        <div class="estoque-cabecalho">
+          <h2 id="titulo-estoque">Estoque</h2>
+          <button type="button" class="btn btn-laranja requer-login d-none" id="btn-novo">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Novo produto
+          </button>
+        </div>
+
+        <form class="filtros row g-3" id="form-filtros" role="search">
+          <div class="col-md-6">
+            <label for="campo-busca" class="form-label">Buscar</label>
+            <input type="search" class="form-control" id="campo-busca" name="busca"
+                   placeholder="Nome, código ou categoria" autocomplete="off">
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="campo-ordenar" class="form-label">Ordenar por</label>
+            <select class="form-select" id="campo-ordenar" name="ordenar">
+              <option value="nome">Nome</option>
+              <option value="codigo">Código</option>
+              <option value="categoria">Categoria</option>
+              <option value="quantidade">Quantidade</option>
+              <option value="preco">Preço</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="campo-ordem" class="form-label">Ordem</label>
+            <select class="form-select" id="campo-ordem" name="ordem">
+              <option value="asc">Crescente</option>
+              <option value="desc">Decrescente</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="table-responsive tabela-moldura">
+          <table class="table tabela-estoque align-middle mb-0">
+            <caption class="visually-hidden">Produtos do estoque</caption>
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Produto</th>
+                <th scope="col" class="d-none d-md-table-cell">Categoria</th>
+                <th scope="col" class="text-end">Quantidade</th>
+                <th scope="col" class="d-none d-lg-table-cell">Local</th>
+                <th scope="col" class="text-end d-none d-sm-table-cell">Preço</th>
+                <th scope="col" class="text-end requer-login d-none"><span class="visually-hidden">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="lista-produtos">
+              <tr><td colspan="7" class="estado">Carregando produtos…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p class="mb-0">
+        Horizonte — Controle de Estoque. Desenvolvido por Davi Alves Mares
+        para a disciplina Desenvolvimento Web (UNEMAT, Sinop, 2026).
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
