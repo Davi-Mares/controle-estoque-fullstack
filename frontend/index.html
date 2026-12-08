@@ -40,10 +40,22 @@
           </ul>
 
           <!-- Área da sessão: botão Entrar (deslogado) ou usuário + Sair (logado) -->
-          <div class="sessao" id="area-sessao">
-            <button type="button" class="btn btn-laranja" id="btn-entrar">
+          <div class="sessao">
+            <button type="button" class="btn btn-laranja" id="btn-entrar"
+                    data-bs-toggle="modal" data-bs-target="#modal-login">
               <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Entrar
             </button>
+
+            <div class="usuario-logado d-none" id="sessao-logado">
+              <span class="avatar" id="usuario-iniciais" aria-hidden="true"></span>
+              <span class="usuario-dados">
+                <span class="usuario-nome" id="usuario-nome"></span>
+                <span class="usuario-email" id="usuario-email"></span>
+              </span>
+              <button type="button" class="btn btn-contorno btn-sm" id="btn-sair">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -156,6 +168,44 @@
       </p>
     </div>
   </footer>
+
+  <!-- Modal de login -->
+  <div class="modal fade" id="modal-login" tabindex="-1" aria-labelledby="titulo-login" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="form-login" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="titulo-login">Entrar no Horizonte</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alerta-erro d-none" id="login-erro" role="alert"></div>
+
+          <div class="mb-3">
+            <label for="login-email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="login-email" name="email"
+                   autocomplete="username" required>
+            <div class="invalid-feedback">Informe um e-mail válido.</div>
+          </div>
+          <div class="mb-3">
+            <label for="login-senha" class="form-label">Senha</label>
+            <input type="password" class="form-control" id="login-senha" name="senha"
+                   autocomplete="current-password" required>
+            <div class="invalid-feedback">Informe a senha.</div>
+          </div>
+          <p class="dica-login mb-0">
+            Usuário de teste: <strong>admin@estoque.com</strong>, senha <strong>123456</strong>
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-contorno" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-laranja" id="btn-login">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Avisos (toasts) de sucesso e erro -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="avisos" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/main.js"></script>

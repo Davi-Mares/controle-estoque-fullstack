@@ -186,6 +186,90 @@ h1, h2, h3, .marca {
   gap: 0.75rem;
 }
 
+/* Usuário logado no topo */
+.usuario-logado {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--vazio);
+  border: 2px solid var(--laranja);
+  color: var(--ouro);
+  font-family: var(--fonte-titulo);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.usuario-dados {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.usuario-nome {
+  font-weight: 600;
+}
+
+.usuario-email {
+  color: var(--fumaca);
+  font-size: 0.8rem;
+}
+
+/* ---------- Modais, alertas e avisos ---------- */
+
+.modal-content {
+  background: var(--carvao);
+  border: 1px solid var(--brasa);
+  border-radius: 14px;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--brasa);
+}
+
+.modal-title {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+}
+
+.dica-login {
+  color: var(--fumaca);
+  font-size: 0.85rem;
+}
+
+.dica-login strong {
+  color: var(--branco-quente);
+  font-weight: 500;
+}
+
+.alerta-erro {
+  background: rgba(255, 90, 78, 0.12);
+  border: 1px solid var(--alerta);
+  color: #ffc2bd;
+}
+
+.aviso {
+  background: var(--carvao);
+  border: 1px solid var(--brasa);
+  color: var(--branco-quente);
+}
+
+.aviso-sucesso {
+  border-left: 4px solid var(--laranja);
+}
+
+.aviso-erro {
+  border-left: 4px solid var(--alerta);
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
