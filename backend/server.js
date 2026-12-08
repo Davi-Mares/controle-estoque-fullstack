@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import db from './db/mysql.js';
 import produtosRoutes from './routes/produtos.js';
+import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
 
 const app = express();
 const PORTA = process.env.PORT ?? 3000;
@@ -23,10 +24,8 @@ app.get('/', (req, res) => {
 
 app.use('/produtos', produtosRoutes);
 
-// Qualquer rota que não existir cai aqui
-app.use((req, res) => {
-  res.status(404).json({ erro: 'Rota não encontrada' });
-});
+app.use(rotaNaoEncontrada);
+app.use(tratarErros);
 
 app.listen(PORTA, async () => {
   console.log(`API rodando em http://localhost:${PORTA}`);
