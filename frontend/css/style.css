@@ -98,6 +98,20 @@ h1, h2, h3, .marca {
   --bs-btn-active-border-color: var(--laranja);
 }
 
+.btn-perigo {
+  --bs-btn-color: var(--vazio);
+  --bs-btn-bg: var(--alerta);
+  --bs-btn-border-color: var(--alerta);
+  --bs-btn-hover-color: var(--vazio);
+  --bs-btn-hover-bg: #ff7d73;
+  --bs-btn-hover-border-color: #ff7d73;
+  --bs-btn-active-color: var(--vazio);
+  --bs-btn-active-bg: #ff7d73;
+  --bs-btn-disabled-color: var(--vazio);
+  --bs-btn-disabled-bg: var(--alerta);
+  font-weight: 600;
+}
+
 /* ---------- Campos de formulário ---------- */
 
 .form-label {

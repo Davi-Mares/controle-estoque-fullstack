@@ -30,10 +30,20 @@ const elementos = {
   produtoErro: document.querySelector('#produto-erro'),
   btnSalvarProduto: document.querySelector('#btn-salvar-produto'),
   listaCategorias: document.querySelector('#lista-categorias'),
+  excluirNome: document.querySelector('#excluir-nome'),
+  excluirCodigo: document.querySelector('#excluir-codigo'),
+  btnConfirmarExcluir: document.querySelector('#btn-confirmar-excluir'),
 };
 
 const modalLogin = bootstrap.Modal.getOrCreateInstance('#modal-login');
 const modalProduto = bootstrap.Modal.getOrCreateInstance('#modal-produto');
+const modalExcluir = bootstrap.Modal.getOrCreateInstance('#modal-excluir');
+
+// Produtos que estão na tabela agora (usado para achar o produto de cada botão)
+let produtosNaTela = [];
+
+// Produto escolhido para excluir, enquanto o modal de confirmação está aberto
+let produtoParaExcluir = null;
 
 
 // ---------- Funções de apoio ----------
@@ -189,6 +199,10 @@ const montarLinha = (produto) => {
                   aria-label="Editar ${escaparHtml(produto.nome)}">
             <i class="bi bi-pencil" aria-hidden="true"></i> Editar
           </button>
+          <button type="button" class="btn btn-acao excluir" data-acao="excluir" data-id="${produto.id}"
+                  aria-label="Excluir ${escaparHtml(produto.nome)}">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Excluir
+          </button>
         </div>
       </td>
     </tr>`;
@@ -218,6 +232,7 @@ const atualizarCategorias = (produtos) => {
 };
 
 const renderizarProdutos = (produtos) => {
+  produtosNaTela = produtos;
   atualizarResumo(produtos);
   atualizarCategorias(produtos);
 
@@ -387,6 +402,35 @@ const salvarProduto = async (evento) => {
   }
 };
 
+// ---------- Exclusão (com confirmação) ----------
+
+const pedirExclusao = (produto) => {
+  produtoParaExcluir = produto;
+  elementos.excluirNome.textContent = produto.nome;
+  elementos.excluirCodigo.textContent = produto.codigo;
+  modalExcluir.show();
+};
+
+const confirmarExclusao = async () => {
+  const produto = produtoParaExcluir;
+  if (!produto) return;
+
+  elementos.btnConfirmarExcluir.disabled = true;
+  try {
+    await requisicao(`/produtos/${produto.id}`, { metodo: 'DELETE' });
+    modalExcluir.hide();
+    mostrarAviso(`Produto ${produto.codigo} excluído.`);
+    await carregarProdutos(); // a lista atualiza sem recarregar a página
+  } catch (erro) {
+    if (erro.status === 401) return; // já voltou para o login
+    modalExcluir.hide();
+    mostrarAviso(erro.message, 'erro');
+    if (erro.status === 404) carregarProdutos(); // já tinha sido excluído
+  } finally {
+    elementos.btnConfirmarExcluir.disabled = false;
+  }
+};
+
 // Um único "ouvinte" na tabela atende os botões de todas as linhas
 const tratarCliqueNaLista = (evento) => {
   const botao = evento.target.closest('button[data-acao]');
@@ -394,6 +438,10 @@ const tratarCliqueNaLista = (evento) => {
 
   const id = Number(botao.dataset.id);
   if (botao.dataset.acao === 'editar') editarProduto(id);
+  if (botao.dataset.acao === 'excluir') {
+    const produto = produtosNaTela.find((item) => item.id === id);
+    if (produto) pedirExclusao(produto);
+  }
 };
 
 // ---------- Eventos ----------
@@ -404,6 +452,10 @@ elementos.btnSair.addEventListener('click', sair);
 elementos.btnNovo.addEventListener('click', () => abrirFormularioProduto());
 elementos.formProduto.addEventListener('submit', salvarProduto);
 elementos.lista.addEventListener('click', tratarCliqueNaLista);
+elementos.btnConfirmarExcluir.addEventListener('click', confirmarExclusao);
+document.querySelector('#modal-excluir').addEventListener('hidden.bs.modal', () => {
+  produtoParaExcluir = null;
+});
 
 // Coloca o cursor no primeiro campo quando cada modal abre
 document.querySelector('#modal-login').addEventListener('shown.bs.modal', () => {
