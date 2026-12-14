@@ -1,6 +1,7 @@
-# Controle de Estoque — Aplicação Full-Stack
+# Horizonte — Controle de Estoque
 
-> 🚧 Projeto em desenvolvimento — Avaliação Final da disciplina **Desenvolvimento Web** (UNEMAT — Campus Sinop, 2026/2).
+Aplicação full-stack (frontend + API + banco de dados) desenvolvida para a Avaliação Final da disciplina
+**Desenvolvimento Web** (UNEMAT — Campus Sinop, 2026/2).
 
 ## Integrantes
 
@@ -12,22 +13,54 @@ Sistema web para **controle de estoque de peças**. O usuário faz login e pode 
 ordenar e excluir produtos do estoque (código, nome, categoria, quantidade, estoque mínimo, localização
 na prateleira e preço). Cada produto fica vinculado ao usuário que o cadastrou.
 
+## Funcionalidades
+
+- **Listagem do estoque** em tabela, com estado de "carregando", mensagem de lista vazia e destaque
+  **"Repor"** para peças com quantidade abaixo do estoque mínimo.
+- **Resumo** no topo: quantidade de produtos, quantos estão abaixo do mínimo e valor total em estoque.
+- **Busca** por nome, código ou categoria e **ordenação** por nome, código, categoria, quantidade ou preço
+  (feitas no SQL pela API, via query string).
+- **Login com JWT**: usuário logado aparece no topo, com botão de sair; cadastrar, editar e excluir só aparecem
+  para quem está logado.
+- **Cadastro e edição** no mesmo formulário (modal), com validação dos campos antes do envio.
+- **Exclusão com confirmação**.
+- A lista **atualiza sem recarregar a página** e os erros da API (400, 401, 404, 500) aparecem na tela;
+  token vencido (401) leva de volta ao login.
+- Layout **responsivo** (celular e desktop) com identidade visual própria (tema "buraco negro"), foco visível,
+  rótulos em todos os campos e respeito à preferência de menos animação.
+
 ## Tecnologias
 
-- **Frontend:** HTML5 semântico, CSS3, Bootstrap 5 e JavaScript (fetch + async/await)
-- **Backend:** Node.js, Express (ES Modules)
-- **Banco de dados:** MySQL (`mysql2/promise`)
-- **Autenticação:** JWT (opção A)
+- **Frontend:** HTML5 semântico, CSS3, Bootstrap 5, Bootstrap Icons e JavaScript (fetch + async/await)
+- **Backend:** Node.js, Express 4 (ES Modules), cors, dotenv, nodemon
+- **Banco de dados:** MySQL 8 (`mysql2/promise`, pool de conexões)
+- **Autenticação:** JWT (opção A) com `jsonwebtoken` e senha com hash `bcryptjs`
 
 ## Estrutura do repositório
 
 ```
 controle-estoque-fullstack/
 ├── README.md
-├── .gitignore
-├── frontend/   ← interface no navegador
-└── backend/    ← API REST em Node.js/Express
+├── .gitignore               ← node_modules/, .env e chaves fora do Git
+├── frontend/
+│   ├── index.html           ← página única com Bootstrap
+│   ├── css/style.css        ← identidade visual
+│   └── js/main.js           ← fetch + async/await + DOM
+└── backend/
+    ├── package.json         ← "type": "module" e script "dev" com nodemon
+    ├── server.js            ← middlewares + rotas + listen
+    ├── .env.example         ← nomes das variáveis (sem valores reais)
+    ├── banco.sql            ← CREATE TABLE + dados de exemplo
+    ├── db/mysql.js          ← pool de conexões
+    ├── middlewares/
+    │   ├── auth.js          ← exigirLogin (valida o JWT)
+    │   └── erros.js         ← 404 e tratamento de erros
+    ├── routes/              ← auth.js e produtos.js (express.Router)
+    └── controllers/         ← regras e SQL de auth e produtos
 ```
+
+**Banco de dados:** tabelas `usuarios` e `produtos`, ligadas pela chave estrangeira
+`produtos.usuario_id → usuarios.id` (quem cadastrou o produto).
 
 ## Como criar o banco e executar
 
@@ -121,4 +154,29 @@ Foi escolhida a **Opção A — JWT**:
   usando o pacote **bcryptjs** (a senha nunca é guardada em texto puro).
 - Se estiver certo, a API devolve um token assinado com `jwt.sign` usando o segredo `JWT_SECRET` do `.env`,
   com validade definida em `JWT_EXPIRES_IN`.
-- Nas rotas protegidas, o frontend envia o token no cabeçalho `Authorization: Bearer <token>`.
+- O middleware `exigirLogin` (`backend/middlewares/auth.js`) protege as rotas de escrita: sem token ou com
+  token inválido/expirado a API responde **401**. O dono de um produto novo vem do token (`req.usuario.id`),
+  nunca do corpo da requisição.
+- No frontend, o token fica salvo no `localStorage` e é enviado no cabeçalho `Authorization: Bearer <token>`
+  em toda requisição. Ao abrir a página, a sessão salva é conferida em `GET /auth/perfil`.
+
+## Segurança
+
+- Todas as consultas usam os marcadores `?` do `mysql2` (sem concatenar texto no SQL). A ordenação usa uma
+  lista fechada de colunas.
+- Segredos (`DB_PASSWORD`, `JWT_SECRET`) ficam só no `.env`, que está no `.gitignore`; o `.env.example`
+  traz apenas os nomes das variáveis.
+- Senhas guardadas com hash bcrypt; o frontend escapa os textos antes de colocá-los no HTML.
+
+## Problemas comuns
+
+| Mensagem | Solução |
+|---|---|
+| `Access denied for user 'root'` | Confira `DB_USER` e `DB_PASSWORD` no `.env`. |
+| `Unknown database 'controle_estoque'` | Execute o `backend/banco.sql` antes de rodar a API. |
+| `connect ECONNREFUSED 127.0.0.1:3306` | O serviço do MySQL está desligado. |
+| `npm.ps1 não pode ser carregado` | No terminal do VS Code, use o **Command Prompt** em vez do PowerShell. |
+| Frontend mostra "Não foi possível conectar à API" | Ligue a API com `npm run dev` na pasta `backend`. |
+
+O login `caching_sha2_password` do MySQL 8 já é tratado em `db/mysql.js` (`allowPublicKeyRetrieval` liberado
+apenas para banco local).
