@@ -41,6 +41,11 @@ body {
   line-height: 1.55;
 }
 
+/* Links do menu (#inicio, #estoque) param abaixo do cabeçalho fixo */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
 h1, h2, h3, .marca {
   font-family: var(--fonte-titulo);
   letter-spacing: -0.01em;

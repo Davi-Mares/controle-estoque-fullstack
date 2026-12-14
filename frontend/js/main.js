@@ -50,7 +50,6 @@ let produtosNaTela = [];
 // Produto escolhido para excluir, enquanto o modal de confirmação está aberto
 let produtoParaExcluir = null;
 
-
 // ---------- Funções de apoio ----------
 
 const formatarMoeda = (valor) =>
@@ -82,6 +81,12 @@ const mostrarAviso = (mensagem, tipo = 'sucesso') => {
   elementos.avisos.append(aviso);
   aviso.addEventListener('hidden.bs.toast', () => aviso.remove());
   bootstrap.Toast.getOrCreateInstance(aviso, { delay: 4500 }).show();
+};
+
+// Mostra (ou esconde, com mensagem vazia) o alerta de erro dentro de um modal
+const mostrarErroNoModal = (alerta, mensagem) => {
+  alerta.textContent = mensagem;
+  alerta.classList.toggle('d-none', !mensagem);
 };
 
 // ---------- Sessão (login guardado no navegador) ----------
@@ -312,15 +317,10 @@ const agendarBusca = () => {
 
 // ---------- Login e logout ----------
 
-const mostrarErroLogin = (mensagem) => {
-  elementos.loginErro.textContent = mensagem;
-  elementos.loginErro.classList.toggle('d-none', !mensagem);
-};
-
 const fazerLogin = async (evento) => {
   evento.preventDefault();
   const form = elementos.formLogin;
-  mostrarErroLogin('');
+  mostrarErroNoModal(elementos.loginErro, '');
 
   // Validação no navegador antes de enviar (campos obrigatórios e formato do e-mail)
   if (!form.checkValidity()) {
@@ -343,7 +343,7 @@ const fazerLogin = async (evento) => {
     atualizarTelaSessao();
     mostrarAviso(`Olá, ${usuario.nome}! Agora você pode cadastrar e editar produtos.`);
   } catch (erro) {
-    mostrarErroLogin(erro.message);
+    mostrarErroNoModal(elementos.loginErro, erro.message);
   } finally {
     elementos.btnLogin.disabled = false;
     elementos.btnLogin.textContent = 'Entrar';
@@ -373,17 +373,12 @@ const conferirSessaoSalva = async () => {
 
 const CAMPOS_PRODUTO = ['codigo', 'nome', 'categoria', 'localizacao', 'quantidade', 'estoque_minimo', 'preco_unitario'];
 
-const mostrarErroProduto = (mensagem) => {
-  elementos.produtoErro.textContent = mensagem;
-  elementos.produtoErro.classList.toggle('d-none', !mensagem);
-};
-
 // Prepara o modal: vazio para cadastrar, ou preenchido com o produto para editar
 const abrirFormularioProduto = (produto = null) => {
   const form = elementos.formProduto;
   form.reset();
   form.classList.remove('was-validated');
-  mostrarErroProduto('');
+  mostrarErroNoModal(elementos.produtoErro, '');
 
   form.elements.id.value = produto?.id ?? '';
   if (produto) {
@@ -424,7 +419,7 @@ const lerFormularioProduto = (form) => {
 const salvarProduto = async (evento) => {
   evento.preventDefault();
   const form = elementos.formProduto;
-  mostrarErroProduto('');
+  mostrarErroNoModal(elementos.produtoErro, '');
 
   // Validação no navegador antes de enviar
   if (!form.checkValidity()) {
@@ -447,7 +442,7 @@ const salvarProduto = async (evento) => {
     mostrarAviso(id ? `Produto ${salvo.codigo} atualizado.` : `Produto ${salvo.codigo} cadastrado.`);
     await carregarProdutos(); // a lista atualiza sem recarregar a página
   } catch (erro) {
-    if (erro.status !== 401) mostrarErroProduto(erro.message); // 401 já volta para o login
+    if (erro.status !== 401) mostrarErroNoModal(elementos.produtoErro, erro.message); // 401 já volta para o login
   } finally {
     elementos.btnSalvarProduto.disabled = false;
     elementos.btnSalvarProduto.textContent = textoBotao;
