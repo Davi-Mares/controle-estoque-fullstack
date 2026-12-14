@@ -24,9 +24,17 @@ const elementos = {
   loginErro: document.querySelector('#login-erro'),
   btnLogin: document.querySelector('#btn-login'),
   avisos: document.querySelector('#avisos'),
+  btnNovo: document.querySelector('#btn-novo'),
+  formProduto: document.querySelector('#form-produto'),
+  tituloProduto: document.querySelector('#titulo-produto'),
+  produtoErro: document.querySelector('#produto-erro'),
+  btnSalvarProduto: document.querySelector('#btn-salvar-produto'),
+  listaCategorias: document.querySelector('#lista-categorias'),
 };
 
 const modalLogin = bootstrap.Modal.getOrCreateInstance('#modal-login');
+const modalProduto = bootstrap.Modal.getOrCreateInstance('#modal-produto');
+
 
 // ---------- Funções de apoio ----------
 
@@ -98,12 +106,20 @@ const atualizarTelaSessao = () => {
   }
 };
 
-// Chamado quando a API responde 401 numa rota protegida: volta para o login
+// Chamado quando a API responde 401 numa rota protegida: volta para o login.
+// Se outro modal estiver aberto (ex.: formulário), fecha ele antes de abrir o login.
 const sessaoExpirada = () => {
   encerrarSessao();
   atualizarTelaSessao();
   mostrarAviso('Sua sessão expirou. Entre novamente para continuar.', 'erro');
-  modalLogin.show();
+
+  const modalAberto = document.querySelector('.modal.show');
+  if (!modalAberto) {
+    modalLogin.show();
+    return;
+  }
+  modalAberto.addEventListener('hidden.bs.modal', () => modalLogin.show(), { once: true });
+  bootstrap.Modal.getInstance(modalAberto).hide();
 };
 
 // ---------- Comunicação com a API ----------
@@ -167,7 +183,14 @@ const montarLinha = (produto) => {
       </td>
       <td class="d-none d-lg-table-cell texto-secundario">${escaparHtml(produto.localizacao ?? '—')}</td>
       <td class="text-end numero d-none d-sm-table-cell">${formatarMoeda(produto.preco_unitario)}</td>
-      <td class="text-end requer-login ${sessao ? '' : 'd-none'}"></td>
+      <td class="text-end requer-login ${sessao ? '' : 'd-none'}">
+        <div class="acoes">
+          <button type="button" class="btn btn-acao" data-acao="editar" data-id="${produto.id}"
+                  aria-label="Editar ${escaparHtml(produto.nome)}">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+          </button>
+        </div>
+      </td>
     </tr>`;
 };
 
@@ -185,8 +208,18 @@ const atualizarResumo = (produtos) => {
   elementos.resumoValor.textContent = formatarMoeda(valorTotal);
 };
 
+// Sugestões do campo "Categoria" no formulário, sem repetir e em ordem alfabética
+const atualizarCategorias = (produtos) => {
+  const categorias = [...new Set(produtos.map((produto) => produto.categoria))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR'));
+  elementos.listaCategorias.innerHTML = categorias
+    .map((categoria) => `<option value="${escaparHtml(categoria)}"></option>`)
+    .join('');
+};
+
 const renderizarProdutos = (produtos) => {
   atualizarResumo(produtos);
+  atualizarCategorias(produtos);
 
   if (produtos.length === 0) {
     mostrarEstado('Nenhum produto encontrado.');
@@ -269,14 +302,115 @@ const conferirSessaoSalva = async () => {
   }
 };
 
+// ---------- Cadastro e edição de produtos ----------
+
+const CAMPOS_PRODUTO = ['codigo', 'nome', 'categoria', 'localizacao', 'quantidade', 'estoque_minimo', 'preco_unitario'];
+
+const mostrarErroProduto = (mensagem) => {
+  elementos.produtoErro.textContent = mensagem;
+  elementos.produtoErro.classList.toggle('d-none', !mensagem);
+};
+
+// Prepara o modal: vazio para cadastrar, ou preenchido com o produto para editar
+const abrirFormularioProduto = (produto = null) => {
+  const form = elementos.formProduto;
+  form.reset();
+  form.classList.remove('was-validated');
+  mostrarErroProduto('');
+
+  form.elements.id.value = produto?.id ?? '';
+  if (produto) {
+    CAMPOS_PRODUTO.forEach((campo) => {
+      form.elements[campo].value = produto[campo] ?? '';
+    });
+  }
+
+  elementos.tituloProduto.textContent = produto ? `Editar ${produto.codigo}` : 'Novo produto';
+  elementos.btnSalvarProduto.textContent = produto ? 'Salvar alterações' : 'Cadastrar produto';
+  modalProduto.show();
+};
+
+// Busca o produto atualizado na API antes de abrir a edição
+const editarProduto = async (id) => {
+  try {
+    abrirFormularioProduto(await requisicao(`/produtos/${id}`));
+  } catch (erro) {
+    mostrarAviso(erro.message, 'erro');
+    if (erro.status === 404) carregarProdutos(); // alguém já excluiu: atualiza a lista
+  }
+};
+
+// Lê os campos do formulário no formato que a API espera
+const lerFormularioProduto = (form) => {
+  const valor = (campo) => form.elements[campo].value.trim();
+  return {
+    codigo: valor('codigo'),
+    nome: valor('nome'),
+    categoria: valor('categoria'),
+    localizacao: valor('localizacao'),
+    quantidade: Number(valor('quantidade')),
+    estoque_minimo: valor('estoque_minimo') === '' ? 0 : Number(valor('estoque_minimo')),
+    preco_unitario: Number(valor('preco_unitario')),
+  };
+};
+
+const salvarProduto = async (evento) => {
+  evento.preventDefault();
+  const form = elementos.formProduto;
+  mostrarErroProduto('');
+
+  // Validação no navegador antes de enviar
+  if (!form.checkValidity()) {
+    form.classList.add('was-validated');
+    form.querySelector(':invalid')?.focus();
+    return;
+  }
+
+  const id = form.elements.id.value;
+  const textoBotao = elementos.btnSalvarProduto.textContent;
+  elementos.btnSalvarProduto.disabled = true;
+  elementos.btnSalvarProduto.textContent = 'Salvando…';
+
+  try {
+    const salvo = await requisicao(id ? `/produtos/${id}` : '/produtos', {
+      metodo: id ? 'PUT' : 'POST',
+      corpo: lerFormularioProduto(form),
+    });
+    modalProduto.hide();
+    mostrarAviso(id ? `Produto ${salvo.codigo} atualizado.` : `Produto ${salvo.codigo} cadastrado.`);
+    await carregarProdutos(); // a lista atualiza sem recarregar a página
+  } catch (erro) {
+    if (erro.status !== 401) mostrarErroProduto(erro.message); // 401 já volta para o login
+  } finally {
+    elementos.btnSalvarProduto.disabled = false;
+    elementos.btnSalvarProduto.textContent = textoBotao;
+  }
+};
+
+// Um único "ouvinte" na tabela atende os botões de todas as linhas
+const tratarCliqueNaLista = (evento) => {
+  const botao = evento.target.closest('button[data-acao]');
+  if (!botao) return;
+
+  const id = Number(botao.dataset.id);
+  if (botao.dataset.acao === 'editar') editarProduto(id);
+};
+
 // ---------- Eventos ----------
 
 elementos.formLogin.addEventListener('submit', fazerLogin);
 elementos.btnSair.addEventListener('click', sair);
 
-// Coloca o cursor no campo de e-mail quando o modal de login abre
+elementos.btnNovo.addEventListener('click', () => abrirFormularioProduto());
+elementos.formProduto.addEventListener('submit', salvarProduto);
+elementos.lista.addEventListener('click', tratarCliqueNaLista);
+
+// Coloca o cursor no primeiro campo quando cada modal abre
 document.querySelector('#modal-login').addEventListener('shown.bs.modal', () => {
   elementos.formLogin.elements.email.focus();
+});
+document.querySelector('#modal-produto').addEventListener('shown.bs.modal', () => {
+  elementos.formProduto.elements.codigo.focus();
 });
 
 // ---------- Início ----------

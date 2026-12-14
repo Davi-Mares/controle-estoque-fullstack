@@ -512,6 +512,31 @@ h1, h2, h3, .marca {
   vertical-align: middle;
 }
 
+/* Botões de ação de cada linha */
+.acoes {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.btn-acao {
+  --bs-btn-padding-y: 0.2rem;
+  --bs-btn-padding-x: 0.55rem;
+  --bs-btn-font-size: 0.8rem;
+  --bs-btn-color: var(--fumaca);
+  --bs-btn-border-color: var(--brasa);
+  --bs-btn-hover-color: var(--branco-quente);
+  --bs-btn-hover-bg: var(--carvao-claro);
+  --bs-btn-hover-border-color: var(--laranja);
+  --bs-btn-active-bg: var(--carvao-claro);
+  --bs-btn-active-border-color: var(--laranja);
+  white-space: nowrap;
+}
+
+.btn-acao.excluir {
+  --bs-btn-hover-color: var(--alerta);
+  --bs-btn-hover-border-color: var(--alerta);
+}
+
 /* Mensagem de "carregando" / "lista vazia" / erro dentro da tabela */
 .estado {
   padding: 3rem 1rem !important;

@@ -204,6 +204,72 @@
     </div>
   </div>
 
+  <!-- Modal de produto: o MESMO formulário serve para cadastrar e para editar -->
+  <div class="modal fade" id="modal-produto" tabindex="-1" aria-labelledby="titulo-produto" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <form class="modal-content" id="form-produto" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="titulo-produto">Novo produto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alerta-erro d-none" id="produto-erro" role="alert"></div>
+          <input type="hidden" name="id">
+
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <label for="produto-codigo" class="form-label">Código</label>
+              <input type="text" class="form-control" id="produto-codigo" name="codigo"
+                     maxlength="30" autocomplete="off" required>
+              <div class="invalid-feedback">Informe o código (até 30 caracteres).</div>
+            </div>
+            <div class="col-sm-8">
+              <label for="produto-nome" class="form-label">Nome</label>
+              <input type="text" class="form-control" id="produto-nome" name="nome"
+                     maxlength="120" autocomplete="off" required>
+              <div class="invalid-feedback">Informe o nome (até 120 caracteres).</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="produto-categoria" class="form-label">Categoria</label>
+              <input type="text" class="form-control" id="produto-categoria" name="categoria"
+                     maxlength="60" list="lista-categorias" autocomplete="off" required>
+              <datalist id="lista-categorias"></datalist>
+              <div class="invalid-feedback">Informe a categoria (até 60 caracteres).</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="produto-localizacao" class="form-label">Localização (opcional)</label>
+              <input type="text" class="form-control" id="produto-localizacao" name="localizacao"
+                     maxlength="30" placeholder="Ex.: A1-P2" autocomplete="off">
+              <div class="invalid-feedback">Use até 30 caracteres.</div>
+            </div>
+            <div class="col-sm-4">
+              <label for="produto-quantidade" class="form-label">Quantidade</label>
+              <input type="number" class="form-control" id="produto-quantidade" name="quantidade"
+                     min="0" max="1000000" step="1" inputmode="numeric" required>
+              <div class="invalid-feedback">Número inteiro de 0 a 1.000.000.</div>
+            </div>
+            <div class="col-sm-4">
+              <label for="produto-minimo" class="form-label">Estoque mínimo (opcional)</label>
+              <input type="number" class="form-control" id="produto-minimo" name="estoque_minimo"
+                     min="0" max="1000000" step="1" inputmode="numeric" placeholder="0">
+              <div class="invalid-feedback">Número inteiro de 0 a 1.000.000.</div>
+            </div>
+            <div class="col-sm-4">
+              <label for="produto-preco" class="form-label">Preço unitário (R$)</label>
+              <input type="number" class="form-control" id="produto-preco" name="preco_unitario"
+                     min="0" max="1000000" step="0.01" inputmode="decimal" required>
+              <div class="invalid-feedback">Valor de 0 a 1.000.000, com até 2 casas decimais.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-contorno" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-laranja" id="btn-salvar-produto">Cadastrar produto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Avisos (toasts) de sucesso e erro -->
   <div class="toast-container position-fixed bottom-0 end-0 p-3" id="avisos" aria-live="polite"></div>
 
