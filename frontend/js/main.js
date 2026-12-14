@@ -11,6 +11,11 @@ const CHAVE_SESSAO = 'horizonte.sessao';
 // Elementos da página usados pelo JavaScript
 const elementos = {
   lista: document.querySelector('#lista-produtos'),
+  tabela: document.querySelector('#tabela-produtos'),
+  formFiltros: document.querySelector('#form-filtros'),
+  campoBusca: document.querySelector('#campo-busca'),
+  campoOrdenar: document.querySelector('#campo-ordenar'),
+  campoOrdem: document.querySelector('#campo-ordem'),
   resumoProdutos: document.querySelector('#resumo-produtos'),
   resumoAlerta: document.querySelector('#resumo-alerta'),
   resumoValor: document.querySelector('#resumo-valor'),
@@ -237,25 +242,72 @@ const renderizarProdutos = (produtos) => {
   atualizarCategorias(produtos);
 
   if (produtos.length === 0) {
-    mostrarEstado('Nenhum produto encontrado.');
+    const busca = elementos.campoBusca.value.trim();
+    if (busca) {
+      mostrarEstado(`Nenhum produto encontrado para “${escaparHtml(busca)}”.`);
+    } else {
+      mostrarEstado(sessao
+        ? 'Nenhum produto cadastrado ainda. Clique em <strong>Novo produto</strong> para começar.'
+        : 'Nenhum produto cadastrado ainda. Entre para cadastrar o primeiro.');
+    }
     return;
   }
 
   elementos.lista.innerHTML = produtos.map(montarLinha).join('');
 };
 
+// Monta a URL da lista com a busca e a ordenação escolhidas na tela.
+// O filtro e a ordenação são feitos pela API, no SQL.
+const montarConsultaProdutos = () => {
+  const parametros = new URLSearchParams({
+    ordenar: elementos.campoOrdenar.value,
+    ordem: elementos.campoOrdem.value,
+  });
+  const busca = elementos.campoBusca.value.trim();
+  if (busca) parametros.set('busca', busca);
+  return `/produtos?${parametros}`;
+};
+
+// Conta os pedidos de lista: se uma resposta antiga chegar depois de uma nova
+// (o usuário digitou rápido), ela é ignorada e a tabela não "volta no tempo".
+let ultimoPedidoLista = 0;
+
 const carregarProdutos = async () => {
-  mostrarEstado(`
-    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-    Carregando produtos…`);
+  const pedido = ++ultimoPedidoLista;
+  elementos.tabela.setAttribute('aria-busy', 'true');
+
+  // Na primeira carga mostra "Carregando…"; depois só esmaece a tabela atual
+  if (produtosNaTela.length === 0) {
+    mostrarEstado(`
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      Carregando produtos…`);
+  } else {
+    elementos.tabela.classList.add('atualizando');
+  }
 
   try {
-    renderizarProdutos(await requisicao('/produtos'));
+    const produtos = await requisicao(montarConsultaProdutos());
+    if (pedido !== ultimoPedidoLista) return;
+    renderizarProdutos(produtos);
   } catch (erro) {
+    if (pedido !== ultimoPedidoLista) return;
+    produtosNaTela = [];
     mostrarEstado(`
       Não foi possível carregar o estoque.<br>
       ${escaparHtml(erro.message)}`);
+  } finally {
+    if (pedido === ultimoPedidoLista) {
+      elementos.tabela.classList.remove('atualizando');
+      elementos.tabela.setAttribute('aria-busy', 'false');
+    }
   }
+};
+
+// Espera o usuário parar de digitar (300 ms) antes de consultar a API
+let esperaBusca;
+const agendarBusca = () => {
+  clearTimeout(esperaBusca);
+  esperaBusca = setTimeout(carregarProdutos, 300);
 };
 
 // ---------- Login e logout ----------
@@ -448,6 +500,15 @@ const tratarCliqueNaLista = (evento) => {
 
 elementos.formLogin.addEventListener('submit', fazerLogin);
 elementos.btnSair.addEventListener('click', sair);
+
+elementos.campoBusca.addEventListener('input', agendarBusca);
+elementos.campoOrdenar.addEventListener('change', carregarProdutos);
+elementos.campoOrdem.addEventListener('change', carregarProdutos);
+elementos.formFiltros.addEventListener('submit', (evento) => {
+  evento.preventDefault(); // Enter no campo de busca não recarrega a página
+  clearTimeout(esperaBusca);
+  carregarProdutos();
+});
 
 elementos.btnNovo.addEventListener('click', () => abrirFormularioProduto());
 elementos.formProduto.addEventListener('submit', salvarProduto);
